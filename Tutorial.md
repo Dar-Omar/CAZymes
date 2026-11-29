@@ -341,3 +341,19 @@ python3 add_assembly_biome.py
 - Output: `dbcan_1071/protein_geo_biome_long.tsv`, the long table with `biome` and `category` columns added (input for the maps)
 
 Expected: all 34,615,481 rows with a biome and no `UNMAPPED` categories; 24,563,782 rows (71.0%) with a biome and coordinates, covering 7,405,393 mappable CAZymes.
+
+
+Then Count distinct CAZymes per habitat category and 1° grid cell, as input for the world maps.
+
+```bash
+python3 map_points_biome.py
+```
+
+- Output: `dbcan_1071/map_points_biome.tsv`, one row per map dot, with columns:
+  - `panel`: the map the dot belongs to (Host-associated, Aquatic, Engineered, Terrestrial, from the top of the MGnify biome lineage)
+  - `category`: habitat category (dot colour)
+  - `category_rank`: the category's rank within its panel by number of CAZymes (legend order)
+  - `lat`, `lon`: centre of the grid cell (dot position)
+  - `cazymes`: distinct CAZymes of that category in that cell (dot size)
+
+Each dot is one grid cell for one category; a cell with samples from several categories gets one dot per category. A CAZyme counts once per cell and category, however many samples from that cell contain it. Rows in the `Excluded` category or without valid coordinates are left out. The script prints the number of CAZymes and dots per panel and category.
