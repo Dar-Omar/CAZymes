@@ -343,7 +343,7 @@ python3 add_assembly_biome.py
 Expected: all 34,615,481 rows with a biome and no `UNMAPPED` categories; 24,563,782 rows (71.0%) with a biome and coordinates, covering 7,405,393 mappable CAZymes.
 
 
-Then Count distinct CAZymes per habitat category and 1° grid cell, as input for the world maps.
+Then count distinct CAZymes per habitat category and 1° grid cell, as input for the world maps.
 
 ```bash
 python3 map_points_biome.py
