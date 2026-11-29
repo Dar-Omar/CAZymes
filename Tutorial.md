@@ -357,3 +357,20 @@ python3 map_points_biome.py
   - `cazymes`: distinct CAZymes of that category in that cell (dot size)
 
 Each dot is one grid cell for one category; a cell with samples from several categories gets one dot per category. A CAZyme counts once per cell and category, however many samples from that cell contain it. Rows in the `Excluded` category or without valid coordinates are left out. The script prints the number of CAZymes and dots per panel and category.
+
+
+### Figure 1A data: CAZymes per habitat type and category
+
+Count distinct CAZymes per habitat category and per habitat type (host-associated, aquatic, engineered, terrestrial), as input for the Sankey diagram.
+
+```bash
+python3 make_sankey_tsv.py
+```
+
+- Outputs (in `dbcan_1071/`):
+  - `sankey.tsv`: `panel`, `category`, `cazymes` (distinct CAZymes per category)
+  - `panel_totals.tsv`: `panel`, `cazymes` (distinct CAZymes per habitat type; a CAZyme in several categories of the same type counts once)
+
+`Excluded` and unassigned categories are left out. The category to habitat type mapping is defined in the script; categories missing from it are reported.
+
+Expected: category counts equal column 4 of `unique_biomes_aggregated.tsv`; habitat types: Host-associated 7,527,092, Aquatic 1,585,286, Engineered 440,361, Terrestrial 35,991.
