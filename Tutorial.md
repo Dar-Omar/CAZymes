@@ -359,7 +359,7 @@ python3 map_points_biome.py
 Each dot is one grid cell for one category; a cell with samples from several categories gets one dot per category. A CAZyme counts once per cell and category, however many samples from that cell contain it. Rows in the `Excluded` category or without valid coordinates are left out. The script prints the number of CAZymes and dots per panel and category.
 
 
-### Figure 1A data: CAZymes per habitat type and category
+### Figure 1: CAZymes per habitat (A) and sampling locations (B)
 
 Count distinct CAZymes per habitat category and per habitat type (host-associated, aquatic, engineered, terrestrial), as input for the Sankey diagram.
 
@@ -374,3 +374,13 @@ python3 make_sankey_tsv.py
 `Excluded` and unassigned categories are left out. The category to habitat type mapping is defined in the script; categories missing from it are reported.
 
 Expected: category counts equal column 4 of `unique_biomes_aggregated.tsv`; habitat types: Host-associated 7,527,092, Aquatic 1,585,286, Engineered 440,361, Terrestrial 35,991.
+
+```bash
+python3 plots/make_figure1.py
+```
+
+Requires python packages `matplotlib`, `cartopy`, `pandas` and `Pillow`. Cartopy downloads coastline data on first use (internet is needed here).
+
+`make_figure1.py` runs `plot_sankey.py` (panel A), measures its height, runs `plot_biome_maps.py` at the same height (panel B, stacked maps), and joins both with the letters A and B. Outputs in `figures/`:
+- `figure1.png`: the full figure (300 dpi)
+- `figure1_A_sankey.png`, `figure1_B_maps.png`: the panels separately
