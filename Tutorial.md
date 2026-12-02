@@ -244,7 +244,7 @@ python3 add_protein_totals.py
 
 - Output: `dbcan_1071/unique_biomes_aggregated_proteins.tsv` with columns `Biome`, `Proteins`, `CAZymes`, `CAZymes %`, `Category`, `Proteins category`, `Category_CAZymes`, `Category_CAZymes %`
 
-Proteins are counted by presence (once per lineage, once per category). Only full-length proteins are counted by default, matching the full-length CAZymes; use `--all-proteins` if you want to include partial proteins. MGnify lineages without CAZymes are assigned to categories with the same rules as `biome_categories.sh` and reported. 
+Proteins are counted by presence (once per lineage, once per category). MGnify lineages without CAZymes are assigned to categories with the same rules as `biome_categories.sh` and reported. 
 
 
 ### Extract characterised CAZymes
