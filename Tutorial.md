@@ -403,3 +403,31 @@ Requires python packages `matplotlib`, `cartopy`, `pandas` and `Pillow`. Cartopy
 `make_figure1.py` runs `plot_sankey.py` (panel A), measures its height, runs `plot_biome_maps.py` at the same height (panel B, stacked maps), and joins both with the letters A and B. Outputs in `figures/`:
 - `figure1.png`: the full figure (300 dpi)
 - `figure1_A_sankey.png`, `figure1_B_maps.png`: the panels separately
+
+### Substrate composition per habitat
+
+Overlapping-bar plot of CAZymes per substrate group in each habitat category.
+
+```bash
+python3 plots/plot_biome_substrate_stacked.py
+```
+
+- Outputs:
+  - `figures/biome_substrate_overlap.png`
+  - `dbcan_1071/biome_substrate_counts.tsv`: CAZymes per habitat category and substrate group
+  - `dbcan_1071/biome_substrate_share_pct.tsv`: % of each substrate group found in each category
+
+Each bar is drawn from 0 to its own count, so the top of each colour marks its count. Numbers on the bars give the % of that substrate group found in the habitat, `n` is the number of distinct CAZymes per category. 
+
+Calculate how strongly each substrate group is over- or under-represented in each habitat category, relative to the habitat's size, and draw the result as a heatmap.
+
+```bash
+python3 plots/plot_enrichment_heatmap.py
+```
+
+- Outputs:
+  - `figures/biome_substrate_enrichment_heatmap.png`
+  - `dbcan_1071/biome_substrate_enrichment.tsv`: enrichment ratios, habitat × substrate group
+  - `dbcan_1071/biome_substrate_enrichment_long.tsv`: one row per habitat and group with CAZymes, the habitat's share of the group (%), the habitat's share of all assignments (%), enrichment and log2 enrichment
+
+Enrichment = (habitat's share of the substrate group) / (habitat's share of all assignments). 1 = as expected, 4 = four times more, 0.25 = four times less. Colours show log2 enrichment (red enriched, blue depleted), capped at eight-fold (`CAP` at the top of the script); cells show the ratios.
