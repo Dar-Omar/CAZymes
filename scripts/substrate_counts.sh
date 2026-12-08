@@ -27,7 +27,7 @@ beta-mannan|Mannanases
 arabinan|Arabinogalactanases
 arabinogalactan|Arabinogalactanases
 acetylmannan|Mannanases
-alpha-galactan|Alpha-galactosidase
+alpha-galactan|Alpha-galactosidases
 beta-galactan|Arabinogalactanases
 pectin|Pectinases
 rhamnose|Pectinases
@@ -47,7 +47,7 @@ human milk oligosaccharides|Glycoconjugate-degrading enzymes
 human milk polysaccharide|Glycoconjugate-degrading enzymes
 glycolipid|Glycoconjugate-degrading enzymes
 alpha-mannan|Glycoconjugate-degrading enzymes
-galactosaminogalactan|Microbial EPS & OM polysaccharidases
+galactosaminogalactan|EPS and OM polysaccharidases
 beta-fucosides|Glycoconjugate-degrading enzymes
 beta-glucuronan|Glycoconjugate-degrading enzymes
 alpha-glucan|Alpha-glucanases
@@ -55,9 +55,9 @@ sucrose|Di-/trisaccharidases
 fructan|Fructanases
 trehalose|Di-/trisaccharidases
 raffinose|Di-/trisaccharidases
-exo-polysaccharide|Microbial EPS & OM polysaccharidases
-bacterial outer membrane (OM) polysaccharides|Microbial EPS & OM polysaccharidases
-xanthan|Microbial EPS & OM polysaccharidases
+exo-polysaccharide|EPS and OM polysaccharidases
+bacterial outer membrane (OM) polysaccharides|EPS and OM polysaccharidases
+xanthan|EPS and OM polysaccharidases
 lignin|Ligninases
 glucosylglycerate|Other
 mannosylglycerate|Other
