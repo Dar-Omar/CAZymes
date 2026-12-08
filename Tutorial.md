@@ -431,3 +431,21 @@ python3 plots/plot_enrichment_heatmap.py
   - `dbcan_1071/biome_substrate_enrichment_long.tsv`: one row per habitat and group with CAZymes, the habitat's share of the group (%), the habitat's share of all assignments (%), enrichment and log2 enrichment
 
 Enrichment = (habitat's share of the substrate group) / (habitat's share of all assignments). 1 = as expected, 4 = four times more, 0.25 = four times less. Colours show log2 enrichment (red enriched, blue depleted), capped at eight-fold (`CAP` at the top of the script); cells show the ratios.
+
+
+### Taxonomy of CAZymes
+
+**Extract the CAZyme sequences** (requires `seqkit`):
+
+```bash
+awk -F'\t' 'NR>1 {print $1}' dbcan_1071/overview_2_substrates_group_biomes_category_geo.tsv | sort -u > tax_all_ids.txt
+```
+
+```bash
+sbatch scripts/extract_tax_prot.sh
+```
+
+- Inputs: `tax_all_ids.txt` (CAZyme IDs), `chunks_1071/*.faa.gz`
+- Outputs: `tax_proteins.faa.gz`, `tax_prot_chunks/` (chunks of 1,000,000 sequences)
+
+Expected: 9,762,736 IDs and sequences, in 10 chunks (9 × 1,000,000 + 762,736).
