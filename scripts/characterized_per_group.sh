@@ -51,12 +51,12 @@ done
 EXTRA_GROUPS='
 host glycans|Glycoconjugate-degrading enzymes
 funoran|Algal polysaccharidases
-gellan|Microbial EPS & OM polysaccharidases
+gellan|EPS and OM polysaccharidases
 lactose|Di-/trisaccharidases
 gentiobiose|Di-/trisaccharidases
 solabiose|Di-/trisaccharidases
 galactan|Arabinogalactanases
-acholetin|Microbial EPS & OM polysaccharidases
+acholetin|EPS and OM polysaccharidases
 '
 
 awk -v extra="$EXTRA_GROUPS" '
