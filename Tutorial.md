@@ -12,7 +12,8 @@
 - [matplotlib](https://matplotlib.org/stable/index.html) 3.11.2
 - [`mgy_biomes.parquet`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2026_07/)
 - [`mgy_assemblies.tsv.gz`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2026_07/)
-
+- [MMseqs2](https://github.com/soedinglab/MMseqs2) 20.ae60e
+- [GTDB R232](https://gtdb.ecogenomic.org/)
 
 ## Preparation
 
@@ -460,13 +461,13 @@ sbatch mmseqs_prot_array.sh
 Array of 10 tasks (one per chunk, 5 at a time); finished chunks are skipped on resubmission.
 Output: `tax_prot_out/chunk_NN/result_lca.tsv`
 
-**Merge the results:**
+**Merge the results**
 
 ```bash
 cat tax_prot_out/chunk_*/result_lca.tsv > tax_prot_lca.tsv.tmp && mv tax_prot_lca.tsv.tmp tax_prot_lca.tsv
 ```
 
-**Add the taxonomy to the CAZyme table:**
+**Add the taxonomy to the CAZyme table**
 
 ```bash
 srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
@@ -476,7 +477,7 @@ srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
 ```
 
 
-**Phylum summary:** count CAZymes per phylum from the `taxonomy` with the followin:
+**Phylum summary** count CAZymes per phylum from the `taxonomy` with the followin:
 ```bash
 awk -F'\t' 'NR>1 {
     t = $(NF-1); p = "-"
