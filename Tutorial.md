@@ -13,7 +13,7 @@
 - [`mgy_biomes.parquet`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2026_07/)
 - [`mgy_assemblies.tsv.gz`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2026_07/)
 - [MMseqs2](https://github.com/soedinglab/MMseqs2) 20.ae60e
-- [GTDB R232](https://gtdb.ecogenomic.org/)
+- [GTDB](https://gtdb.ecogenomic.org/) R232
 
 ## Preparation
 
