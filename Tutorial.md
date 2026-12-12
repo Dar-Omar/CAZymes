@@ -449,3 +449,50 @@ sbatch extract_tax_prot.sh
 - Outputs: `tax_proteins.faa.gz`, `tax_prot_chunks/` (chunks of 1,000,000 sequences)
 
 Expected: 9,762,736 IDs and sequences, in 10 chunks (9 × 1,000,000 + 762,736).
+
+
+**Classify with MMseqs2** (GTDB database at `~/mgnify/gtdb/gtdb`, or set `DB=`):
+
+```bash
+sbatch mmseqs_prot_array.sh
+```
+
+Array of 10 tasks (one per chunk, 5 at a time); finished chunks are skipped on resubmission.
+Output: `tax_prot_out/chunk_NN/result_lca.tsv`
+
+**Merge the results:**
+
+```bash
+cat tax_prot_out/chunk_*/result_lca.tsv > tax_prot_lca.tsv.tmp && mv tax_prot_lca.tsv.tmp tax_prot_lca.tsv
+```
+
+**Add the taxonomy to the CAZyme table:**
+
+```bash
+srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
+  awk -f scripts/add_taxonomy.awk tax_prot_lca.tsv \
+      dbcan_1071/overview_2_substrates_group_biomes_category_geo.tsv \
+  > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy.tsv
+```
+
+
+**Phylum summary:** count CAZymes per phylum from the `taxonomy` with the followin:
+```bash
+awk -F'\t' 'NR>1 {
+    t = $(NF-1); p = "-"
+    if (match(t, /p_[^;]+/)) p = substr(t, RSTART + 2, RLENGTH - 2)
+    if (t == "unclassified" || t == "root") p = t
+    n[p]++
+} END {
+    for (k in n) printf "%s\t%d\n", k, n[k]
+}' overview_2_substrates_group_biomes_category_geo_taxonomy.tsv | sort -t$'\t' -k2,2nr > /tmp/phylum_counts.tsv
+
+awk -F'\t' -v total=9762736 '
+    NR==FNR { if ($1 != "-" && $1 != "root" && $1 != "unclassified") classified += $2; next }
+    FNR==1  { printf "%-28s %12s %8s %11s\n", "Phylum", "CAZymes", "% all", "% phylum+" }
+    {
+        ph = ($1 == "-" || $1 == "root" || $1 == "unclassified") ? "n/a" : sprintf("%.2f%%", 100 * $2 / classified)
+        name = ($1 == "-") ? "(domain only)" : $1
+        printf "%-28s %12\047d %7.2f%% %11s\n", name, $2, 100 * $2 / total, ph
+    }' /tmp/phylum_counts.tsv /tmp/phylum_counts.tsv
+```
