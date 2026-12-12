@@ -442,7 +442,7 @@ awk -F'\t' 'NR>1 {print $1}' dbcan_1071/overview_2_substrates_group_biomes_categ
 ```
 
 ```bash
-sbatch scripts/extract_tax_prot.sh
+sbatch extract_tax_prot.sh
 ```
 
 - Inputs: `tax_all_ids.txt` (CAZyme IDs), `chunks_1071/*.faa.gz`
