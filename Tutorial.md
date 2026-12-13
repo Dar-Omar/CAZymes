@@ -434,7 +434,7 @@ python3 plots/plot_enrichment_heatmap.py
 Enrichment = (habitat's share of the substrate group) / (habitat's share of all assignments). 1 = as expected, 4 = four times more, 0.25 = four times less. Colours show log2 enrichment (red enriched, blue depleted), capped at eight-fold (`CAP` at the top of the script); cells show the ratios.
 
 
-### Taxonomy of CAZymes
+### Taxonomy for CAZymes
 
 **Extract the CAZyme sequences** (requires `seqkit`):
 
@@ -497,3 +497,17 @@ awk -F'\t' -v total=9762736 '
         printf "%-28s %12\047d %7.2f%% %11s\n", name, $2, 100 * $2 / total, ph
     }' /tmp/phylum_counts.tsv /tmp/phylum_counts.tsv
 ```
+
+### Phylum contributions to substrate groups per habitat
+
+Dot plot of substrate-group enrichment for the seven main phyla within each habitat category.
+
+```bash
+python3 plots/plot_habitat_phylum_dotplot.py
+```
+
+- Outputs:
+  - `figures/habitat_phylum_substrate_dotplot.png`
+  - `dbcan_1071/habitat_phylum_substrate_enrichment.tsv`: one row per habitat, phylum and substrate group, with CAZymes, the group's share of the phylum's assignments, its share among the rest of the habitat, enrichment (and log2), the phylum's share of the group (%), and the habitat's distinct CAZymes
+
+Within each habitat, each phylum is compared with all other CAZymes of that habitat. Dot colour = log2 enrichment (capped at 8-fold); dot area = the phylum's share of the habitat's CAZymes in that substrate group. Phyla are those with >1% of CAZymes classified to phylum (`PHYLA` in the script).
