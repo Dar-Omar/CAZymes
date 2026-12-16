@@ -50,6 +50,8 @@ grep -v '^#' pfam.domtbl \
 awk -F'\t' '$3 >= 100 {print $1}' cazyme_pfam_counts.tsv > cazyme_pfam_min100.txt
 ```
 
+ This filtered to the 1,071 pfam families, all of which were represented by at least one MGnify protein.
+
 ### Retrieve candidate protein IDs from MGnify
 
 Find MGnify proteins with at least hit for the selected Pfam families, using MGnify's precomputed Pfam annotations.
