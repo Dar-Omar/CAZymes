@@ -35,7 +35,7 @@ These non-redundant sequences were searched against [Pfam-A.hmm 38.1](https://ft
 sbatch scripts/cazy_pfam.sh
 ```
 
-You can then count the number of non-redundant sequences with at least hit:
+You can then count the number of non-redundant sequences with at least one hit:
 ```bash
 awk '!/^#/ && !seen[$1]++' pfam.domtbl | wc -l
 ```
