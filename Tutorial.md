@@ -3,7 +3,7 @@
 ## Requirements
 
 - [dbCAN3](https://dbcan.readthedocs.io/en/latest/installation.html)
-- [HMMER 3.4](http://hmmer.org/) (`hmmsearch`)
+- [HMMER](http://hmmer.org/) 3.4 (`hmmsearch`)
 - [Pfam-A.hmm 38.1](https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam38.1/)
 - [SeqKit](https://bioinf.shenwei.me/seqkit/)
 - [DuckDB](https://duckdb.org) 1.5.5
