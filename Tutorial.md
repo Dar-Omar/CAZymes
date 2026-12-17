@@ -518,3 +518,47 @@ python3 plots/plot_habitat_phylum_dotplot.py
   - `dbcan_1071/habitat_phylum_substrate_enrichment.tsv`: one row per habitat, phylum and substrate group, with CAZymes, the group's share of the phylum's assignments, its share among the rest of the habitat, enrichment (and log2), the phylum's share of the group (%), and the habitat's distinct CAZymes
 
 Within each habitat, each phylum is compared with all other CAZymes of that habitat. Dot colour = log2 enrichment (capped at 8-fold); dot area = the phylum's share of the habitat's CAZymes in that substrate group. Phyla are those with >1% of CAZymes classified to phylum (`PHYLA` in the script).
+
+
+### Sequence novelty: identity to characterised and known CAZy proteins
+
+**Database of characterised CAZy entries** (needs `diamond`):
+
+```bash
+diamond makedb --in cazy_characterized.faa -d cazy_characterized
+```
+
+**Nearest characterised and nearest known CAZy protein for each CAZyme** (needs `diamond` and `seqkit`. Submit from the project folder as always):
+
+```bash
+sbatch scripts/novelty_array.sh
+```
+
+Array of 10 tasks (one per chunk in `tax_prot_chunks/`), each running two DIAMOND blastp `--ultra-sensitive` searches with the best hit only: against `cazy_characterized.dmnd` (whole chunk) and against `~/dbcan_db/CAZy.dmnd` (in batches of 25,000, `BATCH`). DIAMOND's temporary files go to `novelty_tmp/` (`LOCAL_TMP`), one subfolder per task, deleted when it ends. Finished chunks are skipped on resubmission. Output: `novelty_out/chunk_NN/char_hits.tsv` and `known_hits.tsv`.
+
+**3. Merge:**
+
+```bash
+cat novelty_out/chunk_*/char_hits.tsv  > novelty_char_hits.tsv.tmp  && mv novelty_char_hits.tsv.tmp  novelty_char_hits.tsv
+cat novelty_out/chunk_*/known_hits.tsv > novelty_known_hits.tsv.tmp && mv novelty_known_hits.tsv.tmp novelty_known_hits.tsv
+```
+
+**4. Add identity columns to the CAZyme table:**
+
+```bash
+srun --partition=cpu --cpus-per-task=1 --mem=48G --time=20:00:00 \
+  awk -f scripts/add_identity.awk novelty_char_hits.tsv novelty_known_hits.tsv \
+      dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy.tsv \
+  > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity.tsv
+```
+
+Adds `Char_hit`, `Char_identity`, `Char_qcov`, `Char_scov`, `Known_hit`, `Known_identity`, `Known_qcov`, `Known_scov` (`-` = no hit).
+Expected: `CAZymes: 9762736; with a characterised hit: 9520789; with a known hit: 9761973`.
+
+**5. Plot identity classes per substrate group:**
+
+```bash
+python3 scripts/plots/plot_identity_classes.py
+```
+
+Outputs `figures/identity_classes.png` and `dbcan_1071/identity_classes_by_group.tsv` (% per identity class). Groups are ordered by the share with ≥70% identity to a characterised enzyme.
