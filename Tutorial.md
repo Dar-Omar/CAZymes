@@ -29,12 +29,17 @@ This produces `CAZyDB.fa`, a FASTA file containing all CAZy reference sequences 
 python3 scripts/make_nr.py
 ```
 
-These non-redundant sequences were searched against [Pfam-A.hmm 38.1](https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam38.1/) using `hmmsearch` from [HMMER v3.4](http://hmmer.org/) using the shell script [`cazy_pfam.sh`](scripts/cazy_pfam.sh).
-
+These non-redundant sequences were searched against [Pfam-A.hmm 38.1](https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam38.1/) using `hmmsearch` from [HMMER v3.4](http://hmmer.org/) using the shell script [`cazy_pfam.sh`](scripts/cazy_pfam.sh). 
 
 ```bash
 sbatch scripts/cazy_pfam.sh
 ```
+
+You can then count the number of non-redundant sequences with at least one pfam domain:
+```bash
+awk '!/^#/ && !seen[$1]++' pfam.domtbl | wc -l
+```
+Expect 2,393,276
 
 ### Select CAZyme-associated Pfam families
 
