@@ -14,7 +14,7 @@
 - [`mgy_assemblies.tsv.gz`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2026_07/)
 - [MMseqs2](https://github.com/soedinglab/MMseqs2) 20.ae60e
 - [GTDB](https://gtdb.ecogenomic.org/) Release 232
-- [DIAMOND 2.2.8](https://github.com/bbuchfink/diamond)
+- [DIAMOND](https://github.com/bbuchfink/diamond) 2.2.8
 
 ## Preparation
 
