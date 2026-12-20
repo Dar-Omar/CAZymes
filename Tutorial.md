@@ -182,7 +182,7 @@ The previous command is used to add the grouping column to dbCAN3 output
 You can generate a bar plot to see the count of each group since `substrates.tsv` shows the count for individual substrates:
 
 ```bash
-python3 plots/plot_groups_total.py
+python3 scripts/plots/plot_groups_total.py
 ```
 
 ### Add MGnify biomes
@@ -191,7 +191,7 @@ Add a `Biomes` column listing every MGnify biome each CAZyme was observed in, wi
 `root:Host-associated:Human:Digestive system (12); root:Environmental:Aquatic:Marine (3)`.
 
 ```bash
-python3 add_biomes.py
+python3 scripts/add_biomes.py
 ```
 
 - Output: `dbcan_1071/overview_2_substrates_group_biomes.tsv`
@@ -201,7 +201,7 @@ A warning is printed if any CAZyme has no biome (`-`), no warnings expected.
 Count CAZymes per MGnify biome and assign the biomes to one of 16 habitat categories (plus `Excluded` in this analysis). The biomes to categories mapping can be done using the script:
 
 ```bash
-./biome_categories.sh
+scripts/biome_categories.sh
 ```
 - Output: `dbcan_1071/unique_biomes_aggregated.tsv` with columns:
   - `CAZymes`: CAZymes observed in that biome
@@ -241,14 +241,14 @@ Expected: 9,557,523 of 9,762,736 CAZymes (97.9%) in at least one habitat categor
 Then count full-length MGnify proteins per biome lineage and habitat category, and express CAZymes as a percentage of them. Get full-length protein IDs (needs internet, run inside `screen`):
 
 ```bash
-python3 fetch_full_length_ids.py
+python3 scripts/fetch_full_length_ids.py
 ```
 
 Reads only the `protein_id` and `full_length` columns of `mgy_protein_sequences.parquet` (MGnify Proteins 2026_07) directly from EBI, without downloading the sequences. Resumable; delete `full_length_parts/` afterwards.
 Output: `full_length_ids.parquet` (expected: 1,026,207,045 IDs). Calculate protein totals and percentages:
 
 ```bash
-python3 add_protein_totals.py
+python3 scripts/add_protein_totals.py
 ```
 
 - Output: `dbcan_1071/unique_biomes_aggregated_proteins.tsv` with columns `Biome`, `Proteins`, `CAZymes`, `CAZymes %`, `Category`, `Proteins category`, `Category_CAZymes`, `Category_CAZymes %`
