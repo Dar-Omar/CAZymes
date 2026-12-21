@@ -275,7 +275,7 @@ Expected: 26,776 entries (16,166 unique sequences).
 Count how many characterised CAZymes support each substrate group, as a measure of how well studied each group is.
 
 ```bash
-./characterized_per_group.sh
+./scripts/characterized_per_group.sh
 ```
 
 It uses `$HOME/dbcan_db/fam-substrate-mapping.tsv` for dbCAN family, EC, substrate mapping.
@@ -297,7 +297,7 @@ Expected: 17,553 of 26,776 entries (65.6%) linked to at least one group; no `UNM
 Link each substrate-annotated CAZyme to the MGnify assemblies (ERZ) it was found in, and count how many assemblies contain each substrate group.
 
 ```bash
-python3 make_protein_erz.py
+python3 scripts/make_protein_erz.py
 ```
 
 - Outputs (in `dbcan_1071/`):
@@ -315,7 +315,7 @@ Expected: 34,615,481 CAZyme–assembly pairs; 48,522 assemblies (94.6%) containi
 Retrieve the sample, study, country and geographic coordinates of each assembly from the [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/), 500 assemblies per request, needs internet access.
 
 ```bash
-./fetch_ena_geo.sh
+./scripts/fetch_ena_geo.sh
 ```
 
 - Output: `dbcan_1071/erz_geo.tsv`, no header; columns: assembly, sample, study, country, location, checklist
@@ -331,7 +331,7 @@ Then read the assembly accession and biome columns of `mgy_proteins_metadata.par
 Run inside a screen, needs internet access.
 
 ```bash
-python3 fetch_erz_biome.py
+python3 scripts/fetch_erz_biome.py
 ```
 
 - Output: `erz_biome_mgnify.tsv`, columns `assembly_accession`, `biome`, `n_occurrences`, covering all assemblies of the release
@@ -345,7 +345,7 @@ Expected: 51,274 assemblies, each with a single biome.
 Then join each CAZyme with the ENA geography of the assemblies it occurs in.
 
 ```bash
-python3 add_geography.py
+python3 scripts/add_geography.py
 ```
 
 - Outputs (in `dbcan_1071/`):
@@ -363,7 +363,7 @@ Expected: 7,405,393 of 9,762,736 CAZymes (75.9%) with at least one assembly with
 Then add each assembly's biome and category to the long CAZyme–assembly table, so every row has one CAZyme, one assembly, one location, one biome and one category.
 
 ```bash
-python3 add_assembly_biome.py
+python3 scripts/add_assembly_biome.py
 ```
 
 - Output: `dbcan_1071/protein_geo_biome_long.tsv`, the long table with `biome` and `category` columns added (input for the maps)
@@ -374,7 +374,7 @@ Expected: all 34,615,481 rows with a biome and no `UNMAPPED` categories; 24,563,
 Then count distinct CAZymes per habitat category and 1° grid cell, as input for the world maps.
 
 ```bash
-python3 map_points_biome.py
+python3 scripts/map_points_biome.py
 ```
 
 - Output: `dbcan_1071/map_points_biome.tsv`, one row per map dot, with columns:
@@ -392,7 +392,7 @@ Each dot is one grid cell for one category; a cell with samples from several cat
 Count distinct CAZymes per habitat category and per habitat type (host-associated, aquatic, engineered, terrestrial), as input for the Sankey diagram.
 
 ```bash
-python3 make_sankey_tsv.py
+python3 scripts/make_sankey_tsv.py
 ```
 
 - Outputs (in `dbcan_1071/`):
@@ -404,7 +404,7 @@ python3 make_sankey_tsv.py
 Expected: category counts equal column 4 of `unique_biomes_aggregated.tsv`; habitat types: Host-associated 7,527,092, Aquatic 1,585,286, Engineered 440,361, Terrestrial 35,991.
 
 ```bash
-python3 plots/make_figure1.py
+python3 scripts/plots/make_figure1.py
 ```
 
 Requires python packages `matplotlib`, `cartopy`, `pandas` and `Pillow`. Cartopy downloads coastline data on first use (internet is needed here).
@@ -418,7 +418,7 @@ Requires python packages `matplotlib`, `cartopy`, `pandas` and `Pillow`. Cartopy
 Overlapping-bar plot of CAZymes per substrate group in each habitat category.
 
 ```bash
-python3 plots/plot_biome_substrate_stacked.py
+python3 scripts/plots/plot_biome_substrate_stacked.py
 ```
 
 - Outputs:
@@ -431,7 +431,7 @@ Each bar is drawn from 0 to its own count, so the top of each colour marks its c
 Calculate how strongly each substrate group is over- or under-represented in each habitat category, relative to the habitat's size, and draw the result as a heatmap.
 
 ```bash
-python3 plots/plot_enrichment_heatmap.py
+python3 scripts/plots/plot_enrichment_heatmap.py
 ```
 
 - Outputs:
@@ -451,7 +451,7 @@ awk -F'\t' 'NR>1 {print $1}' dbcan_1071/overview_2_substrates_group_biomes_categ
 ```
 
 ```bash
-sbatch extract_tax_prot.sh
+sbatch scripts/extract_tax_prot.sh
 ```
 
 - Inputs: `tax_all_ids.txt` (CAZyme IDs), `chunks_1071/*.faa.gz`
@@ -463,7 +463,7 @@ Expected: 9,762,736 IDs and sequences, in 10 chunks (9 × 1,000,000 + 762,736).
 **Classify with MMseqs2** (GTDB database at `~/mgnify/gtdb/gtdb`, or set `DB=`):
 
 ```bash
-sbatch mmseqs_prot_array.sh
+sbatch scripts/mmseqs_prot_array.sh
 ```
 
 Array of 10 tasks (one per chunk, 5 at a time); finished chunks are skipped on resubmission.
@@ -511,7 +511,7 @@ awk -F'\t' -v total=9762736 '
 Dot plot of substrate-group enrichment for the seven main phyla within each habitat category.
 
 ```bash
-python3 plots/plot_habitat_phylum_dotplot.py
+python3 scripts/plots/plot_habitat_phylum_dotplot.py
 ```
 
 - Outputs:
