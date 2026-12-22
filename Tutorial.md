@@ -611,3 +611,14 @@ srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
 
 Adds `Structure` (yes/no), `ESM_pLDDT` and `ESM_pTM` (`-` if not in the Atlas).
 
+**Structure coverage per habitat and substrate group:**
+
+```bash
+python3 scripts/structure_coverage.py
+```
+
+Reads the structure IDs from `esm_done_ids.txt` (or lists the PDB files in `esm_subchunks/` if that file is missing) and the CAZyme table, and writes:
+- `dbcan_1071/structure_coverage_by_habitat.tsv`: `Habitat`, `Structures`, `Percent`
+- `dbcan_1071/structure_coverage_by_substrate_group.tsv`: `Substrate_group`, `Structures`, `Percent`
+
+`Percent` = CAZymes with a structure / all CAZymes of that habitat or group × 100; a CAZyme in several habitats or groups counts in each.
