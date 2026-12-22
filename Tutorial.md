@@ -538,16 +538,14 @@ diamond makedb --in cazy_characterized.faa -d cazy_characterized
 sbatch scripts/novelty_array.sh
 ```
 
-Array of 10 tasks (one per chunk in `tax_prot_chunks/`), each running two DIAMOND blastp `--ultra-sensitive` searches with the best hit only: against `cazy_characterized.dmnd` (whole chunk) and against `~/dbcan_db/CAZy.dmnd` (in batches of 25,000, `BATCH`). DIAMOND's temporary files go to `novelty_tmp/` (`LOCAL_TMP`), one subfolder per task, deleted when it ends. Finished chunks are skipped on resubmission. Output: `novelty_out/chunk_NN/char_hits.tsv` and `known_hits.tsv`.
-
-**3. Merge:**
+Array of 10 tasks (one per chunk in `tax_prot_chunks/`), each running two DIAMOND blastp `--ultra-sensitive` searches with the best hit only: against `cazy_characterized.dmnd` (whole chunk) and against `~/dbcan_db/CAZy.dmnd` (in batches of 25,000, `BATCH`). DIAMOND's temporary files go to `novelty_tmp/` (`LOCAL_TMP`), one subfolder per task, deleted when it ends. Finished chunks are skipped on resubmission. Output: `novelty_out/chunk_NN/char_hits.tsv` and `known_hits.tsv`. Then merge:
 
 ```bash
 cat novelty_out/chunk_*/char_hits.tsv  > novelty_char_hits.tsv.tmp  && mv novelty_char_hits.tsv.tmp  novelty_char_hits.tsv
 cat novelty_out/chunk_*/known_hits.tsv > novelty_known_hits.tsv.tmp && mv novelty_known_hits.tsv.tmp novelty_known_hits.tsv
 ```
 
-**4. Add identity columns to the CAZyme table:**
+**Add identity columns to the CAZyme table:**
 
 ```bash
 srun --partition=cpu --cpus-per-task=1 --mem=48G --time=20:00:00 \
@@ -559,10 +557,57 @@ srun --partition=cpu --cpus-per-task=1 --mem=48G --time=20:00:00 \
 Adds `Char_hit`, `Char_identity`, `Char_qcov`, `Char_scov`, `Known_hit`, `Known_identity`, `Known_qcov`, `Known_scov` (`-` = no hit).
 Expected: `CAZymes: 9762736; with a characterised hit: 9520789; with a known hit: 9761973`.
 
-**5. Plot identity classes per substrate group:**
+**Plot identity classes per substrate group:**
 
 ```bash
 python3 scripts/plots/plot_identity_classes.py
 ```
 
 Outputs `figures/identity_classes.png` and `dbcan_1071/identity_classes_by_group.tsv` (% per identity class). Groups are ordered by the share with ≥70% identity to a characterised enzyme.
+
+### Predicted structures (ESM Metagenomic Atlas)
+
+**Atlas metadata:**
+
+```bash
+aria2c -x 8 -s 8 -c --dir="$HOME/mgnify/esmatlas" \
+  https://dl.fbaipublicfiles.com/esmatlas/v2023_02/metadata-rc2.parquet
+```
+
+**Which CAZymes have a structure** (DuckDB; on a compute node):
+
+```bash
+srun --partition=cpu --cpus-per-task=8 --mem=32G --time=00:30:00 python3 scripts/esm_coverage.py
+```
+
+Outputs `esmatlas_cazymes.tsv` (Atlas metadata for the CAZymes found in the Atlas) and `esm_hq_ids.txt` (IDs with pLDDT > 0.7 and pTM > 0.7).
+Expected: 1,057,123 of 9,762,736 CAZymes in the Atlas (10.8%); 851,428 high-confidence (8.7%).
+
+**Download the structures** (needs internet and a Biohub API key; on the login node inside `screen`):
+
+Save your key once, privately:
+
+```bash
+read -rs -p "Biohub API key: " k && echo "$k" > ~/.biohub_api_key && chmod 600 ~/.biohub_api_key && unset k
+```
+
+Then:
+
+```bash
+JOBS=6 DELAY=0.2 bash scripts/fetch_esm_structures.sh
+```
+
+Downloads each structure through the Biohub API. Resumable so rerun to continue or retry. IDs the archive does not have (HTTP 404, or an empty structure) are listed in `unavailable.txt`; temporary failures in `failed.txt`. Logs: `progress.log`, `http_errors.log`.
+Expected: 848,496 of 851,428 structures retrieved (99.7%).
+
+**Add structure information to the CAZyme table:**
+
+```bash
+srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
+  awk -f scripts/add_structure.awk esm_done_ids.txt esmatlas_cazymes.tsv \
+      dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity.tsv \
+  > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure.tsv
+```
+
+Adds `Structure` (yes/no), `ESM_pLDDT` and `ESM_pTM` (`-` if not in the Atlas).
+
