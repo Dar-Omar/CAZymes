@@ -15,6 +15,9 @@
 - [MMseqs2](https://github.com/soedinglab/MMseqs2) 20.ae60e
 - [GTDB](https://gtdb.ecogenomic.org/) Release 232
 - [DIAMOND](https://github.com/bbuchfink/diamond) 2.2.8
+- [metadata-rc2.parquet](https://dl.fbaipublicfiles.com/esmatlas/v2023_02/metadata-rc2.parquet)
+- [Biohub API key](https://biohub.ai/api-access/api-keys), set as `BIOHUB_API_KEY` or saved in `~/.biohub_api_key`
+- [aria2](https://aria2.github.io/) (`aria2c`)
 
 ## Preparation
 
