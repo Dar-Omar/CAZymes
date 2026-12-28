@@ -657,4 +657,11 @@ srun -p cpu -c 1 --mem=16G -t 01:00:00 \
       dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure.tsv \
   > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions.tsv
 ```
+**Confirmation rate and predictions per substrate group:**
 
+```bash
+cd dbcan_1071
+bash predictions_per_group.sh
+```
+
+Writes `predictions_per_group.tsv`: `Substrate_group`, `Structures` (CAZymes of that group with a predicted structure), `With_predictions` (of these, confirmed as enzymes by EnzymeSifter and given predicted properties) and `Percent_with_predictions`.
