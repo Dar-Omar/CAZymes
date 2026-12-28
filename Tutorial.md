@@ -18,6 +18,7 @@
 - [metadata-rc2.parquet](https://dl.fbaipublicfiles.com/esmatlas/v2023_02/metadata-rc2.parquet)
 - [Biohub API key](https://biohub.ai/api-access/api-keys), set as `BIOHUB_API_KEY` or saved in `~/.biohub_api_key`
 - [aria2](https://aria2.github.io/) (`aria2c`)
+- [EnzymeSifter](https://github.com/Bashton-Lab/EnzymeSifter)
 
 ## Preparation
 
@@ -622,3 +623,38 @@ Reads the structure IDs from `esm_done_ids.txt` (or lists the PDB files in `esm_
 - `dbcan_1071/structure_coverage_by_substrate_group.tsv`: `Substrate_group`, `Structures`, `Percent`
 
 `Percent` = CAZymes with a structure / all CAZymes of that habitat or group × 100; a CAZyme in several habitats or groups counts in each.
+
+
+### Predicted enzyme properties (EnzymeSifter)
+**Split the structures into subsets** of about 1,000 for parallel processing, and list them:
+
+```bash
+# <the commands used to create esm_subchunks/sub_NNNN and sub_list.txt>
+```
+
+**Run stage 2, one array task per subset:**
+
+```bash
+cd ~/EnzymeSifter
+sbatch --array=1-850%15 stage2_array.sbatch
+ls runs/cazymes/sub_*/predictions_output/.done | wc -l      # 850 when finished
+```
+
+**Merge the predictions:**
+
+```bash
+cd ~/EnzymeSifter/runs/cazymes
+awk 'FNR==1 && NR!=1 {next} {print}' sub_*/predictions_output/all_predictions.tsv > ~/cazymes/all_predictions.tsv
+wc -l < ~/cazymes/all_predictions.tsv                       # 97,713 lines
+```
+
+**Add the predictions to the CAZyme table:**
+
+```bash
+cd ~/cazymes
+srun -p cpu -c 1 --mem=16G -t 01:00:00 \
+  awk -f scripts/add_predictions.awk all_predictions.tsv \
+      dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure.tsv \
+  > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions.tsv
+```
+
