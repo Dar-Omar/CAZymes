@@ -665,3 +665,12 @@ bash predictions_per_group.sh
 ```
 
 Writes `predictions_per_group.tsv`: `Substrate_group`, `Structures` (CAZymes of that group with a predicted structure), `With_predictions` (of these, confirmed as enzymes by EnzymeSifter and given predicted properties) and `Percent_with_predictions`.
+
+**Predicted solubility per group:**
+
+```bash
+python3 scripts/plots/plot_solubility.py
+```
+
+Reads the predictions table and writes `figures/solubility_by_substrate.png` and `solubility_by_substrate.tsv` (percentage of each group's CAZymes in the classes).
+Expected: 33,535 of 97,712 CAZymes (31.2%) with a predicted solubility of at least 0.69.
