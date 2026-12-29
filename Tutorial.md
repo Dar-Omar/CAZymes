@@ -498,7 +498,7 @@ awk -F'\t' 'NR>1 {
     n[p]++
 } END {
     for (k in n) printf "%s\t%d\n", k, n[k]
-}' overview_2_substrates_group_biomes_category_geo_taxonomy.tsv | sort -t$'\t' -k2,2nr > /tmp/phylum_counts.tsv
+}' dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy.tsv | sort -t$'\t' -k2,2nr > /tmp/phylum_counts.tsv
 
 awk -F'\t' -v total=9762736 '
     NR==FNR { if ($1 != "-" && $1 != "root" && $1 != "unclassified") classified += $2; next }
