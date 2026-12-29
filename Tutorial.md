@@ -673,7 +673,7 @@ python3 scripts/plots/plot_solubility.py
 ```
 
 Reads the predictions table and writes `figures/solubility_by_substrate.png` and `solubility_by_substrate.tsv` (percentage of each group's CAZymes in the classes).
-Expected: 33,535 of 97,712 CAZymes (31.2%) with a predicted solubility of at least 0.69. 
+Expected: 29,815 of 97,712 CAZymes (30.5%) with a predicted solubility of at least 0.69. 
 
 **Keep only distinct CAZymes predicted to be soluble (≥ 0.69):**
 ```bash
