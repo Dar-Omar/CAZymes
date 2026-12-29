@@ -673,4 +673,18 @@ python3 scripts/plots/plot_solubility.py
 ```
 
 Reads the predictions table and writes `figures/solubility_by_substrate.png` and `solubility_by_substrate.tsv` (percentage of each group's CAZymes in the classes).
-Expected: 33,535 of 97,712 CAZymes (31.2%) with a predicted solubility of at least 0.69.
+Expected: 33,535 of 97,712 CAZymes (31.2%) with a predicted solubility of at least 0.69. 
+
+**Keep only distinct CAZymes predicted to be soluble (≥ 0.69):**
+```bash
+awk -F'\t' 'NR==1 {for (i=1; i<=NF; i++) if ($i=="Pred_solubility") c=i
+                   if (!c) {print "no Pred_solubility column" > "/dev/stderr"; exit 1}
+                   print; next}
+            $c != "-" && $c+0 >= 0.69 {n++; print}
+            END {printf "kept %d CAZymes with solubility >= 0.69\n", n > "/dev/stderr"}' \
+    dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions.tsv \
+  > dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions_0.69.tsv.tmp \
+  && mv dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions_0.69.tsv.tmp \
+        dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions_0.69.tsv
+```
+
