@@ -489,7 +489,7 @@ srun --partition=cpu --cpus-per-task=1 --mem=24G --time=00:20:00 \
 ```
 
 
-**Phylum summary** count CAZymes per phylum from the `taxonomy` with the followin:
+**Phylum summary** count CAZymes per phylum from the `taxonomy` with the following:
 ```bash
 awk -F'\t' 'NR>1 {
     t = $(NF-1); p = "-"
