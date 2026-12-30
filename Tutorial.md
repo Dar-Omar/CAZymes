@@ -688,3 +688,50 @@ awk -F'\t' 'NR==1 {for (i=1; i<=NF; i++) if ($i=="Pred_solubility") c=i
         dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions_0.69.tsv
 ```
 
+**Predicted properties per habitat category:**
+
+```bash
+bash scripts/predictions_per_biome.sh
+```
+
+Writes `dbcan_1071/predictions_per_biome.tsv`: for each predicted property (`Pred_pH_opt`, `Pred_Topt_C`, `Pred_Tm_C`) and each habitat category, the number of CAZymes with a prediction and the median.
+Expected: median Tm highest in thermal springs (63.9 °C), lowest in aquaculture (56.8 °C).
+
+**Share of CAZymes near certain pH:**
+
+```bash
+awk -F'\t' 'NR==1 {for (i=1; i<=NF; i++) if ($i=="Pred_pH_opt") c=i
+                   if (!c) {print "no Pred_pH_opt column" > "/dev/stderr"; exit 1}
+                   next}
+            $c != "-" && $c != "" { v = $c + 0; n++
+                                    if (v >= 7 && v < 8) in78++
+                                    if (v < 5 || v > 9) out59++ }
+            END { printf "CAZymes with a pH prediction: %d\n", n
+                  printf "between pH 7 and 8: %d (%.1f%%)\n", in78, 100*in78/n
+                  printf "outside pH 5-9:    %d (%.2f%%)\n", out59, 100*out59/n }' \
+  dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions.tsv
+```
+
+Expected: 97,712 predictions; 77.8% between pH 7 and 8; 0.10% outside pH 5–9.
+
+**10. Share of thermostable CAZymes per category:**
+
+```bash
+awk -F'\t' 'NR==1 {for (i=1; i<=NF; i++) {if ($i=="Pred_Tm_C") t=i; if ($i=="Category") b=i}
+                   if (!t || !b) {print "missing Pred_Tm_C or Category column" > "/dev/stderr"; exit 1}
+                   next}
+            $t != "-" && $t != "" {
+                v = $t + 0
+                n = split($b, B, ";")
+                for (i = 1; i <= n; i++) {
+                    gsub(/^[ \t]+|[ \t]+$/, "", B[i])
+                    if (B[i] == "" || B[i] == "-" || B[i] == "Excluded" || B[i] == "UNMAPPED") continue
+                    c[B[i]]++; if (v >= 70) h[B[i]]++ } }
+            END { printf "Category\tCAZymes\tTm>=70C\tPercent\n"
+                  for (k in c) printf "%s\t%d\t%d\t%.1f\n", k, c[k], h[k]+0, 100*(h[k]+0)/c[k] }' \
+  dbcan_1071/overview_2_substrates_group_biomes_category_geo_taxonomy_identity_structure_predictions.tsv \
+  | { read -r hdr; echo "$hdr"; sort -t$'\t' -k4,4gr; } | column -t -s$'\t'
+```
+
+Expected: highest thermal springs 26.5%, lowest mammalian digestive system 2.8%.
+
