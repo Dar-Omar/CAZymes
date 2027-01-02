@@ -578,7 +578,7 @@ aria2c -x 8 -s 8 -c --dir="$HOME/mgnify/esmatlas" \
 **Which CAZymes have a structure** (DuckDB; on a compute node):
 
 ```bash
-srun --partition=cpu --cpus-per-task=8 --mem=32G --time=00:30:00 python3 scripts/esm_coverage.py
+srun --cpus-per-task=8 --mem=32G --time=00:05:00 python3 scripts/esm_coverage.py
 ```
 
 Outputs `esmatlas_cazymes.tsv` (Atlas metadata for the CAZymes found in the Atlas) and `esm_hq_ids.txt` (IDs with pLDDT > 0.7 and pTM > 0.7).
